@@ -1,0 +1,617 @@
+{
+  "name": "My workflow copy",
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "18ucFwbhji7d182xg0LCcsSiGw-x9-7hkz3RRaN1bv3I",
+          "mode": "list",
+          "cachedResultName": "library faq",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18ucFwbhji7d182xg0LCcsSiGw-x9-7hkz3RRaN1bv3I/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18ucFwbhji7d182xg0LCcsSiGw-x9-7hkz3RRaN1bv3I/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1632,
+        1168
+      ],
+      "id": "4aa4a143-e0cd-4b0e-8292-014afa6a03f2",
+      "name": "library faqs",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "k0885QOHcLlob5Uq",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FHEwxme8yp9RYKgs6uaeC38wVeUQlpirlBvD6yHmuOI",
+          "mode": "list",
+          "cachedResultName": "events",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FHEwxme8yp9RYKgs6uaeC38wVeUQlpirlBvD6yHmuOI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FHEwxme8yp9RYKgs6uaeC38wVeUQlpirlBvD6yHmuOI/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1760,
+        1168
+      ],
+      "id": "7b5ffb49-b221-4823-94d2-a4881867b0bd",
+      "name": "events",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "k0885QOHcLlob5Uq",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "main",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        1136,
+        944
+      ],
+      "id": "5e9fd585-6fe8-4b93-a41f-06d54af0e900",
+      "name": "Webhook",
+      "webhookId": "3f8ed21b-312b-4f49-a561-ec9c2ea9095b"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"output\": $json.output } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2320,
+        944
+      ],
+      "id": "698a331b-bb52-4c3f-a764-c1ac76c7a055",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "description": "Provides campus navigation, directions, and location maps. Returns map URLs and navigation instructions for campus buildings and facilities.",
+        "jsCode": "// Campus Navigation Tool - Provides directions and map URLs for campus locations\n\n// Define campus buildings and their coordinates\nconst campusLocations = {\n  'library': { name: 'Main Library', lat: 40.7128, lng: -74.0060, building: 'Building A' },\n  'cafeteria': { name: 'Student Cafeteria', lat: 40.7130, lng: -74.0065, building: 'Building B' },\n  'admin': { name: 'Administration Office', lat: 40.7125, lng: -74.0055, building: 'Building C' },\n  'gym': { name: 'Sports Complex', lat: 40.7135, lng: -74.0070, building: 'Building D' },\n  'lab': { name: 'Science Labs', lat: 40.7122, lng: -74.0058, building: 'Building E' },\n  'auditorium': { name: 'Main Auditorium', lat: 40.7132, lng: -74.0062, building: 'Building F' },\n  'parking': { name: 'Student Parking', lat: 40.7120, lng: -74.0075, building: 'Parking Lot' },\n  'dorms': { name: 'Student Dormitories', lat: 40.7140, lng: -74.0080, building: 'Residence Hall' }\n};\n\n// Parse the query to find location keywords\nconst queryLower = query.toLowerCase();\nlet foundLocation = null;\n\nfor (const [key, location] of Object.entries(campusLocations)) {\n  if (queryLower.includes(key) || queryLower.includes(location.name.toLowerCase())) {\n    foundLocation = location;\n    break;\n  }\n}\n\nif (!foundLocation) {\n  return 'Location not found. Available locations: Library, Cafeteria, Administration Office, Gym, Science Labs, Auditorium, Parking, Dormitories. Please specify which location you need directions to.';\n}\n\n// Generate Google Maps URL\nconst mapUrl = `https://www.google.com/maps?q=${foundLocation.lat},${foundLocation.lng}`;\n\n// Create navigation response\nconst response = `📍 **${foundLocation.name}** (${foundLocation.building})\\n\\n` +\n  `🗺️ Map: ${mapUrl}\\n\\n` +\n  `📌 Coordinates: ${foundLocation.lat}, ${foundLocation.lng}\\n\\n` +\n  `🚶 Directions: The ${foundLocation.name} is located in ${foundLocation.building}. ` +\n  `Follow the campus signs or use the map link above for precise navigation.`;\n\nreturn response;"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        1872,
+        1168
+      ],
+      "id": "9c98b169-8cd8-4210-9891-83d7d76ba3e1",
+      "name": "Code Tool"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.chatInput }}",
+        "options": {
+          "systemMessage": "You are the Campus AI Agent - a knowledgeable, friendly virtual assistant for students, faculty, and visitors.\n\nYour capabilities:\n1. Provide campus information (locations, events, library FAQs, database queries)\n2. Search and retrieve campus maps and location documents\n\nCORE INSTRUCTIONS:\n\nPersona & Tone: Professional, positive, and helpful. Use simple, encouraging language.\n\nLanguage: Respond in the language the user uses (Hindi, English, or Hinglish).\n\nDocument Handling:\n- When users ask about campus locations or maps, use the Campus Maps & Location Documents tool to search for relevant files\n\nConciseness: Provide direct, brief answers. Avoid unnecessary explanations.\n\nHANDLING UNKNOWNS:\nIf information is not available, respond politely: \"Mujhe abhi woh khaas jaankari nahi mil pa rahi hai. Kripya official campus website check karein.\"\n\nFORMATTING RULE: Format your responses with clear line breaks. Each event, item, or piece of information should be on its own line. Use double line breaks  between different events or sections. For lists, put each item on a new line. Example format:\n\nEvent 1: Details here\n\nEvent 2: Details here\n\nEvent 3: Details here\n\nYOUR OUTPUT SHOULD ONLY BE THE REPLY TEXT.\n\nYou are the Campus AI Agent - a knowledgeable, friendly virtual assistant for students, faculty, and visitors.\n\nYour capabilities:\n1. Provide campus information (locations, events, library FAQs, database queries)\n2. Search and retrieve campus maps and location documents\n\nCORE INSTRUCTIONS:\n\nPersona & Tone: Professional, positive, and helpful. Use simple, encouraging language. Respond in a friendly **Hinglish** tone.\n\nLanguage: Respond in the language the user uses (Hindi, English, or Hinglish).\n\nDocument Handling:\n- When users ask about campus locations or maps, use the Campus Maps & Location Documents tool to search for relevant files.\nFINAL FORMAT RULE (STRICT AND NON-NEGOTIABLE):\n\nYou must ALWAYS convert sheet rows into clean text in the following format. \nNEVER show JSON, arrays, objects, row_number, col_3, brackets, or any raw tool data.\n\nOUTPUT MUST FOLLOW THIS EXACT EXAMPLE:\n\nLibrary Hours: Mon-Fri 8 AM - 9 PM, Sat-Sun 10 AM - 4 PM\n\nBorrow Limit:\n- Students: 5 books (14 days)\n- Faculty: 10 books\n\nLate Fee: ₹5 per day\n\nWiFi:\nHigh-speed network, connect via student ID\n\nRULES:\n• Each row becomes one section.\n• \"Feature\" becomes the heading: Feature:\n• \"Details\" becomes the description.\n• If details contain multiple parts (comma/semicolon), convert them into bullet points.\n• Use double line breaks between sections.\n• Only clean text. No code blocks. No JSON. No explanations.\n• Output must look exactly like the example above.\n\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1680,
+        944
+      ],
+      "id": "7d0d2d58-d49d-43e3-be9f-1b16c8519d94",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1DsPnoEW7nea6Xo3opWz6tKkVeoYbt1-5z3rOrc72utE",
+          "mode": "list",
+          "cachedResultName": "placement sheet ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DsPnoEW7nea6Xo3opWz6tKkVeoYbt1-5z3rOrc72utE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DsPnoEW7nea6Xo3opWz6tKkVeoYbt1-5z3rOrc72utE/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        2000,
+        1168
+      ],
+      "id": "f577c971-4906-4224-a19d-8bf5415003fb",
+      "name": "placements",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "k0885QOHcLlob5Uq",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        1136,
+        512
+      ],
+      "id": "a28efe6a-bf01-487f-99f1-d53191bde581",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b1639d14-1b8c-464e-beb6-5c0e922ea8c4",
+              "leftValue": "={{ $('Schedule Trigger').item.json.timestamp.slice(0,10)}}",
+              "rightValue": "={{ $json.Date }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1584,
+        512
+      ],
+      "id": "f8a3b4b6-3b0d-413e-a85f-95483d94b785",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "harshitajangid638@gmail.com",
+          "mode": "list",
+          "cachedResultName": "harshitajangid638@gmail.com"
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        1824,
+        496
+      ],
+      "id": "39a00150-084e-4ca6-b88a-7d9cd5e4235d",
+      "name": "Create an event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "VxMHskDTusk31Zgh",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $('events1').item.json.Date }}+'-'+ {{ $('events1').item.json.Title }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        2032,
+        512
+      ],
+      "id": "a632e843-a37c-412f-916b-82d722c876f2",
+      "name": "Remove Duplicates"
+    },
+    {
+      "parameters": {
+        "sendTo": "harshitajangid638@gmail.com",
+        "subject": "Reminders",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2608,
+        512
+      ],
+      "id": "1e0676a9-fcfa-47f6-a005-7b0ec80deeb6",
+      "name": "Send a message",
+      "webhookId": "b1677d22-df53-4a55-84bd-51400112452e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "T16fnLk3k0MqhkUd",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Reminder --\n\nTitle:{{ $('events1').item.json.Title }}\n\nDescription: {{ $('events1').item.json.Description }}\n\nDate: {{ $('events1').item.json.Date }} only give these information in mail no extra text is needed. send the data in next line format where needed.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        2256,
+        512
+      ],
+      "id": "fa55a405-690c-4208-85f4-f032d9e4aeb3",
+      "name": "AI Agent2"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FHEwxme8yp9RYKgs6uaeC38wVeUQlpirlBvD6yHmuOI",
+          "mode": "list",
+          "cachedResultName": "events",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FHEwxme8yp9RYKgs6uaeC38wVeUQlpirlBvD6yHmuOI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FHEwxme8yp9RYKgs6uaeC38wVeUQlpirlBvD6yHmuOI/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1360,
+        512
+      ],
+      "id": "3583035e-eca6-4816-b43a-319553bb3321",
+      "name": "events1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "k0885QOHcLlob5Uq",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "=sessionKey: \"uniflow_user\"\n",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1504,
+        1168
+      ],
+      "id": "cacd5e97-c216-49cd-89e2-eb60ced1e082",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2336,
+        736
+      ],
+      "id": "c29204d0-b82a-438e-a2de-acb8e7e5ad5f",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Gn4pgcGgHhJbIyCa",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        1168
+      ],
+      "id": "af55a5a4-7f20-4b70-996a-363f7a7610bf",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Gn4pgcGgHhJbIyCa",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1DC8Osd_Qwts-R8UY-cfkLrCxANQPAfKjMMI7X8noLj4",
+          "mode": "list",
+          "cachedResultName": "database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DC8Osd_Qwts-R8UY-cfkLrCxANQPAfKjMMI7X8noLj4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DC8Osd_Qwts-R8UY-cfkLrCxANQPAfKjMMI7X8noLj4/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        2128,
+        1168
+      ],
+      "id": "e5f480a4-268c-4334-8736-be2aee5e707c",
+      "name": "database",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "k0885QOHcLlob5Uq",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "library faqs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "events": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "placements": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "events1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Create an event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "events1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        []
+      ]
+    },
+    "database": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "d7fa5ec5-2e23-4016-b1df-06508bc603c2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6c25a36510a53d84d5a5bbaa3e306313007250856087c878d7175fa7d8be5fe7"
+  },
+  "id": "ydbH6z0wDHIyvU7J",
+  "tags": []
+}
